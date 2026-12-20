@@ -1,0 +1,23 @@
+# Secretos y configuración local
+.env
+.env.local
+application-dev.properties
+*.pem
+
+# Archivos compilados o generados
+target/
+build/
+*.class
+node_modules/
+dist/
+
+# Configuración personal del editor
+.idea/
+*.iml
+.vscode/
+
+# Archivos del sistema operativo y logs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
