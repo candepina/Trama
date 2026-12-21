@@ -21,3 +21,6 @@ dist/
 Thumbs.db
 desktop.ini
 *.log
+
+# Documentos reales confidenciales de DisCor (solo uso local)
+datasets/private/
