@@ -74,7 +74,7 @@ Antes de cruzar una Factura A contra OC o remitos, el motor clasifica sus filas 
 | --- | --- | --- | --- | --- |
 | `SUBTOTAL_ARRASTRADO` | Fila de arrastre multipágina (ej. `Transporte` al inicio de la página 2 o posteriores). | **No** | **No** | Se ignora por completo en sumas y cruces. |
 | `INFORMATIVA` | Fila intercalada en la tabla sin importe facturable real (ej. referencia interna a una OC o texto aclaratorio). | **No** | **No** | No es ítem facturable; los datos útiles (como referencias a OC o múltiples remitos) pueden guardarse como metadatos del comprobante. |
-| `FLETE_SIMBOLICO` | Concepto identificable como flete con importe neto `<= tope_flete_simbolico_ars` (`<= $ 1,00`). | **Sí** | **No** | Suma al subtotal para que cierre la factura y registra el hallazgo tolerado `FLETE_SIMBOLICO`, sin exigir línea equivalente en OC. Si supera `tope_flete_simbolico_ars`, no se considera simbólico y entra como línea facturable sujeta a cruce (generando `ITEM_SIN_OC` si no figura en la OC). |
+| `FLETE_SIMBOLICO` | Concepto identificable como flete con importe neto positivo y hasta el tope ($ 0,00 < importe neto <= tope_flete_simbolico_ars, es decir, <= $ 1,00). | **Sí** | **No** | Suma al subtotal para que cierre la factura y registra el hallazgo tolerado `FLETE_SIMBOLICO`, sin exigir línea equivalente en OC. Si supera `tope_flete_simbolico_ars`, no se considera simbólico y entra como línea facturable sujeta a cruce (generando `ITEM_SIN_OC` si no figura en la OC). |
 | `ITEM_REPUESTO` | Fila facturable normal de mercadería/repuesto. | **Sí** | **Sí** | Entra tanto en validación aritmética interna como en el cruce contra OC y remitos. |
 
 ### 4.2 Validación aritmética interna (compuerta previa al cruce)
@@ -167,7 +167,7 @@ Para cada `codigo_proveedor` presente en las filas `ITEM_REPUESTO` de la Factura
 | Código | Condición | Impacto en veredicto | Notas / ejemplo conceptual |
 | --- | --- | --- | --- |
 | `REDONDEO_TOLERADO` | Diferencia numérica `> $ 0,00` y `<= tolerancia_redondeo_ars` (`$ 0,05`) en línea, subtotal, IVA, total o precio unitario. | `APROBADO_CON_TOLERANCIA` | Ej.: línea con `+$ 0,02` o IVA calculado por línea con `-$ 0,01` frente al `21%` global. |
-| `FLETE_SIMBOLICO` | Fila de flete en Factura A con importe neto `<= tope_flete_simbolico_ars` (`$ 1,00`). | `APROBADO_CON_TOLERANCIA` | Ej.: cargo simbólico de flete por `$ 0,01`; suma al subtotal interno pero no exige ítem en OC. |
+| `FLETE_SIMBOLICO` | Fila de flete en Factura A con importe neto positivo y dentro del tope ($ 0,00 < importe neto <= tope_flete_simbolico_ars, es decir, <= $ 1,00). | `APROBADO_CON_TOLERANCIA` | Ej.: cargo simbólico de flete por `$ 0,01`; suma al subtotal interno pero no exige ítem en OC. |
 | `FACTURACION_PARCIAL` | `cant_facturada < cant_ordenada` (con precio válido y sin exceder recepción) o ítem de OC ausente en la factura del lote. | `APROBADO_CON_TOLERANCIA` | Ej.: OC pide `5`, se entregan y facturan `3` al precio pactado; o una OC trae un segundo ítem que se facturará aparte. |
 | `SIN_DATO_RECEPCION` | No se cargaron remitos ni existe `cantidad_recibida` en la OC. | `INFORMATIVO` | No rechaza ni degrada por sí solo un match limpio (`APROBADO_SIN_DISCREPANCIAS`). |
 | `DESVIO_PRECIO` | `abs(precio_factura - precio_oc) > tolerancia_redondeo_ars`. | `NO_APROBADO` | Ej.: factura cobra `~-24%` respecto de la OC por descuento no cargado en el ERP; reporta diferencia en `$` y `%` exacto. |
@@ -190,7 +190,7 @@ Todo hallazgo emitido por el motor debe incluir el siguiente conjunto conceptual
 - `campo`: nombre del campo o dimensión evaluada (por ejemplo, `precio_unitario`, `cantidad`, `subtotal_linea`, `iva`, `total`, `cuit_proveedor`).
 - `valor_oc`: valor registrado en la OC (`null` si no aplica o el ítem no existe en OC).
 - `valor_remito`: valor registrado en el/los Remito(s) (`null` si no se cargó remito o no aplica).
-- `valor_factura`: valor registrado en la Factura A (`null` si no aplica, ej. ítem de OC ausente en factura).
+- `valor_factura`: valor registrado en la Factura A (`0` si es un ítem de OC ausente en la factura del lote, o `null` si no aplica o no pudo extraerse, ej. hallazgos a nivel lote como `SIN_DATO_RECEPCION` o dato faltante en `EXTRACCION_INCONSISTENTE`).
 - `diferencia_absoluta`: diferencia numérica exacta calculada con `BigDecimal` (`null` si no corresponde, ej. `PROVEEDOR_DISTINTO`).
 - `diferencia_porcentual`: variación porcentual redondeada a 2 decimales cuando corresponde (principalmente en `DESVIO_PRECIO`; `null` en caso contrario).
 - `mensaje_factual`: descripción clara, objetiva y verificable del hallazgo sin suponer causas no confirmadas.
@@ -204,8 +204,8 @@ El veredicto global del lote se evalúa de manera determinística siguiendo un *
 | Prioridad | Condición sobre los hallazgos del lote | Veredicto global |
 | --- | --- | --- |
 | **1** | Existe **al menos 1** hallazgo con impacto `NO_APROBADO`. | **`NO_APROBADO`** |
-| **2** | Existen **0** hallazgos `NO_APROBADO` y **al menos 1** hallazgo tolerado (`REDONDEO_TOLERADO`, `FLETE_SIMBOLICO` o `FACTURACION_PARCIAL`). | **`APROBADO_CON_TOLERANCIA`** |
-| **3** | Existen **0** hallazgos `NO_APROBADO` y **0** hallazgos tolerados (incluso si figura el hallazgo informativo `SIN_DATO_RECEPCION`). | **`APROBADO_SIN_DISCREPANCIAS`** |
+| **2** | Existen **0** hallazgos `NO_APROBADO` y **al menos 1** hallazgo con impacto `APROBADO_CON_TOLERANCIA` (en el MVP: `REDONDEO_TOLERADO`, `FLETE_SIMBOLICO` o `FACTURACION_PARCIAL`). | **`APROBADO_CON_TOLERANCIA`** |
+| **3** | Existen **0** hallazgos `NO_APROBADO` y **0** hallazgos con impacto `APROBADO_CON_TOLERANCIA` (incluso si figuran hallazgos con impacto `INFORMATIVO`, como `SIN_DATO_RECEPCION`). | **`APROBADO_SIN_DISCREPANCIAS`** |
 
 > **Regla clave de no compensación:** basta **un único desvío fuera de tolerancia** para emitir `NO_APROBADO` (por ejemplo, pedir `5` unidades en OC, recibir `4` en Remito y facturar `5` dispara `FACTURADO_SIN_RECEPCION` → `NO_APROBADO`, aunque el resto de los ítems del lote coincida exactamente).
 
