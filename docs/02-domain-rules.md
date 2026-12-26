@@ -185,6 +185,7 @@ Para cada `codigo_proveedor` presente en las filas `ITEM_REPUESTO` de la Factura
 Todo hallazgo emitido por el motor debe incluir el siguiente conjunto conceptual de atributos (su representación JSON exacta se especificará en `docs/03-api-contract.md`):
 
 - `codigo_hallazgo`: uno de los códigos del catálogo anterior.
+- `impacto_veredicto`: efecto determinístico de este hallazgo sobre el resultado global (`NO_APROBADO`, `APROBADO_CON_TOLERANCIA` o `INFORMATIVO`). No representa criticidad de negocio ni resolución sugerida (Fase 2); facilita evaluar el `veredicto_global` (si existe al menos un hallazgo `NO_APROBADO`, se rechaza la comparación completa) y distinguir qué ítems bloquean o se toleran.
 - `codigo_proveedor`: código normalizado del ítem afectado (`null` si el hallazgo es a nivel cabecera o totales).
 - `campo`: nombre del campo o dimensión evaluada (por ejemplo, `precio_unitario`, `cantidad`, `subtotal_linea`, `iva`, `total`, `cuit_proveedor`).
 - `valor_oc`: valor registrado en la OC (`null` si no aplica o el ítem no existe en OC).
