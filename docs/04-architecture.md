@@ -21,7 +21,7 @@ Este documento se apoya directamente en las definiciones y decisiones ya documen
 | C4 Nivel 1 — Contexto del sistema | Listo |
 | C4 Nivel 2 — Contenedores | Listo |
 | DER — Base de datos PostgreSQL | Listo |
-| Secuencia — POST y GET `/api/v1/auditorias` | Pendiente |
+| Secuencia — POST y GET `/api/v1/auditorias` | Listo |
 
 ---
 
@@ -169,3 +169,111 @@ erDiagram
 | `idx_hallazgos_auditoria_id` | `hallazgos (auditoria_id)` | Acelera la lectura del detalle de hallazgos por auditoría. |
 | `idx_hallazgos_codigo` | `hallazgos (codigo_hallazgo)` | Prepara consultas analíticas y métricas por tipo de hallazgo. |
 | `FK` con `ON DELETE CASCADE` + `CHECK` | `documentos_procesados` y `hallazgos` | Garantizan integridad referencial hacia `auditorias(id)` y validación de valores permitidos para enums cerrados (`tipo_comprobante`, `veredicto_global`, `rol`, `impacto_veredicto`). |
+
+---
+
+## 4. Diagramas de secuencia
+
+Los siguientes diagramas muestran el comportamiento dinámico de **Trama** paso a paso para los dos grandes tipos de operación del MVP: **creación/auditoría de un lote** (`POST`) y **consultas históricas** (`GET`), siguiendo la convención UML / Mermaid con numeración secuencial (`autonumber`), bloques de control (`loop`, `alt`, `opt`) y separación explícita entre errores HTTP y resultados de negocio ([`docs/03-api-contract.md`](./03-api-contract.md)).
+
+### 4.1 Creación y auditoría de lote (`POST /api/v1/auditorias`)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Usuario as Usuario operativo<br/>(DisCor)
+    participant Web as Vista web mínima<br/>(HTML/CSS/JS)
+    participant API as API Trama<br/>(Spring Boot)
+    participant Gemini as Gemini API<br/>(Externo)
+    participant DB as Base de datos<br/>(PostgreSQL)
+
+    Usuario ->> Web: Selecciona PDFs por rol (1 Factura A, 1..N OC, 0..N Remitos)
+    Web ->> API: POST /api/v1/auditorias (multipart/form-data)
+    API ->> API: Valida PDFs obligatorios, tipo MIME, tamaño y tipo_comprobante
+
+    alt Error de entrada o archivo inválido
+        API -->> Web: 400 / 413 / 415 + JSON de error estándar
+        Web -->> Usuario: Muestra error de validación de carga
+    else Entrada válida
+        loop Por cada PDF del lote (Factura A, OC y Remitos)
+            API ->> Gemini: Envía páginas visuales + responseJsonSchema (DocumentoExtraido)
+            Gemini -->> API: Devuelve JSON DocumentoExtraido (strings crudos literales)
+        end
+        Note over API,Gemini: Fallo de red, timeout o JSON fuera de esquema -> corta con 502 / 504 (sin persistir)
+
+        API ->> API: Normaliza a BigDecimal, ISO-8601, CUIT y codigo_proveedor
+        Note over API: Moneda distinta de ARS o PDF vacío/corrupto -> corta con 422 (sin persistir)
+
+        opt Control preventivo de duplicados (Could have, RF-10)
+            API ->> DB: SELECT EXISTS (JOIN auditorias + documentos_procesados con idx_docs_factura_dup)
+            DB -->> API: Resultado de existencia previa
+            Note over API: Si ya existe -> registra hallazgo FACTURA_DUPLICADA (NO_APROBADO)
+        end
+
+        API ->> API: Ejecuta compuerta aritmética interna (±0.05 ARS, IVA 21%, FLETE_SIMBOLICO)
+
+        alt Falla compuerta interna o proveedor distinto
+            API ->> API: Emite hallazgo bloqueante (EXTRACCION_INCONSISTENTE / IMPUESTO_NO_SOPORTADO_MVP / PROVEEDOR_DISTINTO) y detiene cruce
+        else Compuerta y proveedor válidos
+            API ->> API: Ejecuta cruce N:M línea por línea en BigDecimal y determina hallazgos[] + veredicto_global
+        end
+
+        Note over API,DB: Transacción atómica (@Transactional) — persiste también NO_APROBADO, sin PDFs binarios
+        API ->> DB: INSERT auditorias, documentos_procesados (con payload_extraido) y hallazgos
+        DB -->> API: Commit OK (auditoria_id)
+        API -->> Web: 201 Created + Location + JSON (veredicto_global y hallazgos[])
+        Web -->> Usuario: Muestra veredicto global y desglose factual
+    end
+```
+
+### 4.2 Consulta de detalle e histórico (`GET /api/v1/auditorias/{id}` y `GET /api/v1/auditorias`)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Usuario as Usuario operativo<br/>(DisCor)
+    participant Web as Vista web mínima<br/>(HTML/CSS/JS)
+    participant API as API Trama<br/>(Spring Boot)
+    participant DB as Base de datos<br/>(PostgreSQL)
+
+    Note over API,DB: Todas las consultas GET leen directo de PostgreSQL (sin invocar a Gemini API)
+
+    alt Consulta de detalle por ID — GET /api/v1/auditorias/{id}
+        Usuario ->> Web: Selecciona una auditoría guardada
+        Web ->> API: GET /api/v1/auditorias/{id}
+        API ->> DB: SELECT auditorias + documentos_procesados + hallazgos por auditoria_id
+
+        alt Auditoría encontrada
+            DB -->> API: Registro completo del lote (sin exponer payload_extraido)
+            API -->> Web: 200 OK + JSON completo de auditoría
+            Web -->> Usuario: Muestra veredicto y hallazgos históricos
+        else ID inexistente
+            DB -->> API: Sin resultados
+            API -->> Web: 404 Not Found + JSON de error estándar
+            Web -->> Usuario: Informa auditoría no encontrada
+        end
+    else Listado histórico paginado — GET /api/v1/auditorias?page&size
+        Usuario ->> Web: Abre historial de auditorías
+        Web ->> API: GET /api/v1/auditorias?page=0&size=20
+
+        alt Parámetros page / size fuera de rango
+            API -->> Web: 400 Bad Request + JSON de error estándar
+            Web -->> Usuario: Informa error de paginación
+        else Parámetros válidos
+            API ->> DB: SELECT paginado en auditorias (ORDER BY fecha_auditoria DESC, sin JOIN)
+            DB -->> API: Página de resúmenes + total_elements
+            API -->> Web: 200 OK + sobre paginado (items[], page, size, total_elements, total_pages)
+            Web -->> Usuario: Renderiza tabla histórica paginada
+        end
+    end
+```
+
+### Especificaciones y garantías del flujo
+
+| Aspecto | Regla operativa reflejada en la secuencia | Referencia |
+| --- | --- | --- |
+| **Fallo rápido antes de gastar IA** | Los errores de solicitud (`400`, `413`, `415`) cortan antes del `loop` de Gemini API, evitando latencia y consumo innecesario de cuota. | [`docs/03-api-contract.md`](./03-api-contract.md) |
+| **Errores técnicos vs. desvíos de negocio** | Solo `4xx`/`5xx` abortan sin persistir (`400`, `413`, `415`, `422`, `502`, `504`). Todo lote auditable —incluso `NO_APROBADO` por `EXTRACCION_INCONSISTENTE`, `PROVEEDOR_DISTINTO`, `IMPUESTO_NO_SOPORTADO_MVP` o `FACTURA_DUPLICADA`— se persiste en `@Transactional` y responde `201 Created` + header `Location`. | [`docs/03-api-contract.md`](./03-api-contract.md), [ADR-003](./adrs/003-frontera-ia-vs-motor-deterministico.md) |
+| **Compuerta previa ("aduana")** | Si la aritmética interna de la Factura A no cierra dentro de `±$ 0,05` o hay impuestos no soportados, el flujo frena **sin ejecutar el cruce contra OC**, evitando falsos hallazgos sobre una lectura defectuosa. | [`docs/02-domain-rules.md`](./02-domain-rules.md), [ADR-003](./adrs/003-frontera-ia-vs-motor-deterministico.md) |
+| **Lecturas determinísticas sin IA** | `GET /api/v1/auditorias/{id}` y `GET /api/v1/auditorias` nunca invocan a Gemini API ni exponen `payload_extraido`, garantizando respuestas rápidas, consistentes y sin costo adicional. | [`docs/03-api-contract.md`](./03-api-contract.md), [ADR-002](./adrs/002-extraccion-visual-gemini-strings-crudos.md) |
+| **Trazabilidad sin PDFs binarios** | PostgreSQL guarda el resultado estructurado y `payload_extraido` interno en una única transacción; los archivos PDF binarios se descartan al finalizar el request. | [ADR-005](./adrs/005-estrategia-datos-sinteticos-privacidad.md) |
