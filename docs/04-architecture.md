@@ -20,7 +20,7 @@ Este documento se apoya directamente en las definiciones y decisiones ya documen
 | --- | --- |
 | C4 Nivel 1 — Contexto del sistema | Listo |
 | C4 Nivel 2 — Contenedores | Listo |
-| DER — Base de datos PostgreSQL | Pendiente |
+| DER — Base de datos PostgreSQL | Listo |
 | Secuencia — POST y GET `/api/v1/auditorias` | Pendiente |
 
 ---
@@ -93,3 +93,79 @@ Este diagrama corresponde estrictamente a **C4 Nivel 2 (Contenedores)**, por lo 
 - **Contenedor (Nivel 2 — lo que aparece aquí):** unidad ejecutable o almacén de datos independiente (`Vista web mínima`, `API Trama` y `Base de datos Trama`).
 - **Módulo / Componente (Nivel 3 — vive *dentro* de un contenedor):** agrupación lógica dentro de `API Trama` (por ejemplo: controlador REST, cliente de extracción Gemini, normalizador, compuerta aritmética / motor determinístico y repositorio).
 - **Clase (Nivel 4 — vive *dentro* de cada módulo):** unidad individual de código Java (por ejemplo: `AuditoriaController`, `NormalizadorImportes`, `MotorConciliacionService` o `Hallazgo`).
+
+---
+
+## 3. Modelo de datos (DER — PostgreSQL)
+
+El esquema relacional del MVP se diseña con **3 tablas normalizadas hasta 3FN** (con desnormalizaciones controladas y explícitas para PostgreSQL en metadatos `JSONB` y contadores inmutables) que cubren de forma exacta los 3 endpoints de [`docs/03-api-contract.md`](./03-api-contract.md), los 10 atributos de cada hallazgo de [`docs/02-domain-rules.md`](./02-domain-rules.md) y el control opcional de duplicados (*Could have*), sin almacenar PDFs binarios ni tablas prematuras fuera del MVP.
+
+```mermaid
+erDiagram
+    AUDITORIAS ||--|{ DOCUMENTOS_PROCESADOS : "contiene (1..N)"
+    AUDITORIAS ||--o{ HALLAZGOS : "registra (0..N)"
+
+    AUDITORIAS {
+        uuid id PK "Identificador único (auditoria_id)"
+        timestamptz fecha_auditoria "NOT NULL, UTC ISO-8601"
+        varchar tipo_comprobante "NOT NULL, MERCADERIA_FACTURA_A"
+        varchar veredicto_global "NOT NULL, 3 estados oficiales"
+        varchar proveedor_cuit "NULL, 11 dígitos normalizados"
+        boolean proveedor_validado_por_respaldo "NOT NULL, default false"
+        varchar moneda "NOT NULL, ARS en MVP"
+        integer cantidad_ocs "NOT NULL, mínimo 1"
+        integer cantidad_remitos "NOT NULL, mínimo 0"
+        integer cantidad_hallazgos "NOT NULL, mínimo 0"
+    }
+
+    DOCUMENTOS_PROCESADOS {
+        uuid id PK "Identificador único"
+        uuid auditoria_id FK "NOT NULL, ON DELETE CASCADE"
+        varchar rol "NOT NULL, FACTURA_A / ORDEN_COMPRA / REMITO"
+        varchar archivo "NOT NULL, nombre saneado sin binario"
+        varchar punto_venta "NULL"
+        varchar numero_documento "NULL"
+        jsonb ocs_referenciadas "NOT NULL, array JSON de strings"
+        jsonb remitos_referenciados "NOT NULL, array JSON de strings"
+        jsonb payload_extraido "NULL, DocumentoExtraido crudo interno"
+    }
+
+    HALLAZGOS {
+        uuid id PK "Identificador único"
+        uuid auditoria_id FK "NOT NULL, ON DELETE CASCADE"
+        varchar codigo_hallazgo "NOT NULL, catálogo de 13 códigos"
+        varchar impacto_veredicto "NOT NULL, 3 niveles de impacto"
+        varchar codigo_proveedor "NULL, texto normalizado en mayúsculas"
+        varchar campo "NOT NULL, campo o dimensión evaluada"
+        varchar valor_oc "NULL, decimal canónico o texto"
+        varchar valor_remito "NULL, decimal canónico o texto"
+        varchar valor_factura "NULL, decimal canónico, 0 o texto"
+        numeric diferencia_absoluta "NULL, NUMERIC(19,6)"
+        numeric diferencia_porcentual "NULL, NUMERIC(10,2)"
+        text mensaje_factual "NOT NULL, descripción objetiva"
+    }
+```
+
+### Decisiones de modelado y tipos exactos en PostgreSQL
+
+- **Normalización hasta 3FN y desnormalizaciones controladas:**
+  - **1FN / 2FN / 3FN base:** todas las entidades usan PK simple (`uuid`), eliminando dependencias parciales (2FN); `punto_venta` y `numero_documento` viven únicamente en `documentos_procesados` y no se guardan atributos transitivos de maestro (como `razon_social` junto a `proveedor_cuit` en `auditorias`). Además, `veredicto_global` e `impacto_veredicto` se persisten como *snapshots* históricos inmutables del criterio vigente al momento de auditar (no dependen del catálogo futuro si DisCor ajusta reglas).
+  - **Concesiones pragmáticas explícitas (PostgreSQL + *YAGNI*):** `ocs_referenciadas` y `remitos_referenciados` usan `JSONB` (listas planas de lectura sin consultas relacionales propias, evitando una cuarta tabla puente) y los contadores `cantidad_ocs`, `cantidad_remitos` y `cantidad_hallazgos` en `auditorias` son agregados derivados inmutables para servir `GET /api/v1/auditorias` sin *joins* ni `COUNT(*)`. No se crean tablas de `usuarios`, `roles` ni maestros de `proveedores` en el MVP ([`docs/01-prd.md`](./01-prd.md), [ADR-004](./adrs/004-alcance-mvp-yagni-tipo-comprobante.md)).
+- **Sin PDFs binarios + trazabilidad interna con `payload_extraido`:** `documentos_procesados` nunca guarda los PDFs binarios ([ADR-005](./adrs/005-estrategia-datos-sinteticos-privacidad.md)), pero conserva de forma opcional (`NULL`able) `payload_extraido` (`JSONB`) con el objeto `DocumentoExtraido` crudo devuelto por Gemini. Esto permite depurar casos de `EXTRACCION_INCONSISTENTE` o `DESVIO_PRECIO` y re-ejecutar el motor determinístico ([ADR-003](./adrs/003-frontera-ia-vs-motor-deterministico.md)) sin volver a invocar la API externa. Es una columna **estrictamente interna**: no se expone en `/api/v1/auditorias`, no se registra en logs y puede purgarse por retención si DisCor lo requiere.
+- **Precisión exacta con `BigDecimal`:**
+  - `hallazgos.diferencia_absoluta` usa `NUMERIC(19,6)` (preserva hasta 6 decimales de cantidades y precios unitarios) y `hallazgos.diferencia_porcentual` usa `NUMERIC(10,2)`, sin punto flotante ([ADR-001](./adrs/001-stack-backend-y-bigdecimal.md)).
+  - `valor_oc`, `valor_remito` y `valor_factura` usan `VARCHAR(100)` porque almacenan tanto importes/cantidades en formato decimal canónico (`"10000.00"`, `"0"`) como valores textuales factuales (por ejemplo, CUIT en `PROVEEDOR_DISTINTO` o tipo de tributo en `IMPUESTO_NO_SOPORTADO_MVP`).
+- **`hallazgos` relacional vs. `JSONB`:** cada hallazgo se persiste como fila independiente con los **10 atributos exactos** de [`docs/02-domain-rules.md`](./02-domain-rules.md), habilitando consultas SQL directas por código de desvío o proveedor. `JSONB` se reserva únicamente para los dos arrays planos de referencias (`ocs_referenciadas`, `remitos_referenciados`, default `'[]'`) y para `payload_extraido`.
+- **Transaccionalidad atómica:** `POST /api/v1/auditorias` persiste `auditorias`, `documentos_procesados` y `hallazgos` en una única transacción (`@Transactional`), incluyendo los lotes `NO_APROBADO` (`EXTRACCION_INCONSISTENTE`, `PROVEEDOR_DISTINTO`, `IMPUESTO_NO_SOPORTADO_MVP` y `FACTURA_DUPLICADA`).
+
+### Índices y restricciones clave
+
+| Índice / Restricción | Tabla y columnas | Propósito |
+| --- | --- | --- |
+| `idx_auditorias_fecha_desc` | `auditorias (fecha_auditoria DESC)` | Acelera el listado paginado de `GET /api/v1/auditorias` (resuelto sin *joins* gracias a `cantidad_hallazgos`). |
+| `idx_auditorias_proveedor_tipo` | `auditorias (proveedor_cuit, tipo_comprobante)` | Complementa el `JOIN` para detección de `FACTURA_DUPLICADA` y futuras consultas filtradas por proveedor. |
+| `idx_docs_factura_dup` *(índice parcial no único)* | `documentos_procesados (punto_venta, numero_documento) WHERE rol = 'FACTURA_A'` | Resuelve `FACTURA_DUPLICADA` (*Could have*, RF-10) mediante un `JOIN` simple con `auditorias` sin duplicar columnas y **sin impedir persistir el intento rechazado** (`201 Created` en [`docs/03-api-contract.md`](./03-api-contract.md)). |
+| `idx_documentos_auditoria_id` | `documentos_procesados (auditoria_id)` | Acelera la carga de documentos del lote en `GET /api/v1/auditorias/{id}`. |
+| `idx_hallazgos_auditoria_id` | `hallazgos (auditoria_id)` | Acelera la lectura del detalle de hallazgos por auditoría. |
+| `idx_hallazgos_codigo` | `hallazgos (codigo_hallazgo)` | Prepara consultas analíticas y métricas por tipo de hallazgo. |
+| `FK` con `ON DELETE CASCADE` + `CHECK` | `documentos_procesados` y `hallazgos` | Garantizan integridad referencial hacia `auditorias(id)` y validación de valores permitidos para enums cerrados (`tipo_comprobante`, `veredicto_global`, `rol`, `impacto_veredicto`). |
