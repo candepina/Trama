@@ -1,11 +1,14 @@
 # Secretos y configuración local
 .env
-.env.local
-application-dev.properties
+.env.*
+!.env.example
+application-local.*
+application-dev.*
 *.pem
 
 # Archivos compilados o generados
 target/
+backend/target/
 build/
 *.class
 node_modules/
