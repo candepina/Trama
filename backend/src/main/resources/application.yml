@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: trama-api
+  config:
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:trama}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+trama:
+  auditoria:
+    tolerancia-redondeo-ars: ${TOLERANCIA_REDONDEO_ARS:0.05}
+    tope-flete-simbolico-ars: ${TOPE_FLETE_SIMBOLICO_ARS:1.00}
