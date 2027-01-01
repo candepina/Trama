@@ -1,0 +1,27 @@
+{
+  "escenario": "escenario-11-proveedor-distinto",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "NO_APROBADO",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000112",
+    "proveedor_validado_por_respaldo": false,
+    "cantidad_ocs": 1,
+    "cantidad_remitos": 0,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 1,
+  "hallazgos": [
+    {
+      "codigo_hallazgo": "PROVEEDOR_DISTINTO",
+      "impacto_veredicto": "NO_APROBADO",
+      "codigo_proveedor": null,
+      "campo": "cuit_proveedor",
+      "valor_oc": "30000000996",
+      "valor_remito": null,
+      "valor_factura": "30000000112",
+      "diferencia_absoluta": null,
+      "diferencia_porcentual": null,
+      "mensaje_factual": "El CUIT normalizado de la OC (30000000996) no coincide con el CUIT de la Factura A (30000000112); se detiene el cruce de ítems."
+    }
+  ]
+}

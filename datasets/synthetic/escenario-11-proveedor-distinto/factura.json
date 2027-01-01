@@ -1,0 +1,39 @@
+{
+  "rol_documento": "FACTURA_A",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000011-2",
+    "razon_social": "Encendido Lambda Ficticio S.A."
+  },
+  "numero_documento": "00001101",
+  "punto_venta": "0001",
+  "fecha_emision": "18/12/2026",
+  "fecha_vencimiento_pago": "17/01/2027",
+  "fecha_vencimiento_cae": "28/12/2026",
+  "estado_cabecera": null,
+  "moneda": "$",
+  "ocs_referenciadas": ["OC-1011"],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-1101",
+      "sku_interno": null,
+      "descripcion": "Bobina de encendido ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "1",
+      "cantidad_recibida": null,
+      "precio_unitario": "5.000,00",
+      "subtotal_linea": "5.000,00"
+    }
+  ],
+  "impuestos": [
+    {
+      "tipo": "IVA",
+      "alicuota": "21%",
+      "importe": "1.050,00"
+    }
+  ],
+  "subtotal_neto": "5.000,00",
+  "total": "6.050,00"
+}

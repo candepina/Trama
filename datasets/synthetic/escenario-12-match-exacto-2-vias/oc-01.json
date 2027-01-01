@@ -1,0 +1,44 @@
+{
+  "rol_documento": "ORDEN_COMPRA",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000012-0",
+    "razon_social": "Inyección Mu Ficticia S.A."
+  },
+  "numero_documento": "OC-1012",
+  "punto_venta": null,
+  "fecha_emision": "8/12/2026",
+  "fecha_vencimiento_pago": null,
+  "fecha_vencimiento_cae": null,
+  "estado_cabecera": "Enviada",
+  "moneda": null,
+  "ocs_referenciadas": [],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-1201",
+      "sku_interno": "INT-1201",
+      "descripcion": "Inyector multipunto ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "4",
+      "cantidad_recibida": "0",
+      "precio_unitario": "7500.00",
+      "subtotal_linea": null
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-1202",
+      "sku_interno": "INT-1202",
+      "descripcion": "Sensor de oxígeno ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": "0",
+      "precio_unitario": "10000.00",
+      "subtotal_linea": null
+    }
+  ],
+  "impuestos": [],
+  "subtotal_neto": null,
+  "total": null
+}

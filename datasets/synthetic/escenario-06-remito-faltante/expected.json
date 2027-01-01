@@ -1,0 +1,27 @@
+{
+  "escenario": "escenario-06-remito-faltante",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "NO_APROBADO",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000066",
+    "proveedor_validado_por_respaldo": false,
+    "cantidad_ocs": 1,
+    "cantidad_remitos": 1,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 1,
+  "hallazgos": [
+    {
+      "codigo_hallazgo": "FACTURADO_SIN_RECEPCION",
+      "impacto_veredicto": "NO_APROBADO",
+      "codigo_proveedor": "ART-601",
+      "campo": "cantidad",
+      "valor_oc": "5",
+      "valor_remito": "4",
+      "valor_factura": "5",
+      "diferencia_absoluta": "1",
+      "diferencia_porcentual": null,
+      "mensaje_factual": "Se facturaron 5 unidades de ART-601 cuando el remito registra 4 unidades recibidas (+1 unidad sin recepción)."
+    }
+  ]
+}

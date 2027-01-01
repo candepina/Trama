@@ -1,0 +1,44 @@
+{
+  "rol_documento": "ORDEN_COMPRA",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": null,
+    "razon_social": "Frenos Epsilon Ficticio S.A."
+  },
+  "numero_documento": "OC-1005",
+  "punto_venta": null,
+  "fecha_emision": "10/12/2026",
+  "fecha_vencimiento_pago": null,
+  "fecha_vencimiento_cae": null,
+  "estado_cabecera": "Completada",
+  "moneda": null,
+  "ocs_referenciadas": [],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-501",
+      "sku_interno": "INT-5001",
+      "descripcion": "Caliper trasero izquierdo ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": "2",
+      "precio_unitario": "6000.00",
+      "subtotal_linea": null
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-502",
+      "sku_interno": "INT-5002",
+      "descripcion": "Cilindro maestro de freno ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "1",
+      "cantidad_recibida": "1",
+      "precio_unitario": "8000.00",
+      "subtotal_linea": null
+    }
+  ],
+  "impuestos": [],
+  "subtotal_neto": null,
+  "total": null
+}

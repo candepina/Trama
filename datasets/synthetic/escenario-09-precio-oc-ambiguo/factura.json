@@ -1,0 +1,39 @@
+{
+  "rol_documento": "FACTURA_A",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000009-0",
+    "razon_social": "Lubricantes Iota Ficticio S.A."
+  },
+  "numero_documento": "00000901",
+  "punto_venta": "0001",
+  "fecha_emision": "16/12/2026",
+  "fecha_vencimiento_pago": "15/01/2027",
+  "fecha_vencimiento_cae": "26/12/2026",
+  "estado_cabecera": null,
+  "moneda": "$",
+  "ocs_referenciadas": ["OC-1009A", "OC-1009B"],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-901",
+      "sku_interno": null,
+      "descripcion": "Aceite sintético 5W-30 bidón ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "4",
+      "cantidad_recibida": null,
+      "precio_unitario": "3.000,00",
+      "subtotal_linea": "12.000,00"
+    }
+  ],
+  "impuestos": [
+    {
+      "tipo": "IVA",
+      "alicuota": "21%",
+      "importe": "2.520,00"
+    }
+  ],
+  "subtotal_neto": "12.000,00",
+  "total": "14.520,00"
+}

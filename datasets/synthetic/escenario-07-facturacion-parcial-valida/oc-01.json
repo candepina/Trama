@@ -1,0 +1,33 @@
+{
+  "rol_documento": "ORDEN_COMPRA",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000007-4",
+    "razon_social": "Transmisión Eta Ficticia S.R.L."
+  },
+  "numero_documento": "OC-1007",
+  "punto_venta": null,
+  "fecha_emision": "11/12/2026",
+  "fecha_vencimiento_pago": null,
+  "fecha_vencimiento_cae": null,
+  "estado_cabecera": "Parcialmente Recibida",
+  "moneda": null,
+  "ocs_referenciadas": [],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-701",
+      "sku_interno": "INT-7001",
+      "descripcion": "Kit de embrague estándar ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "5",
+      "cantidad_recibida": "3",
+      "precio_unitario": "4000.00",
+      "subtotal_linea": null
+    }
+  ],
+  "impuestos": [],
+  "subtotal_neto": null,
+  "total": null
+}

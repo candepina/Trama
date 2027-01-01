@@ -1,0 +1,51 @@
+{
+  "escenario": "escenario-04-cruce-nm-complejo-y-flete-real",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "NO_APROBADO",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000040",
+    "proveedor_validado_por_respaldo": false,
+    "cantidad_ocs": 2,
+    "cantidad_remitos": 0,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 3,
+  "hallazgos": [
+    {
+      "codigo_hallazgo": "CANTIDAD_EXCEDIDA",
+      "impacto_veredicto": "NO_APROBADO",
+      "codigo_proveedor": "ART-402",
+      "campo": "cantidad",
+      "valor_oc": "2",
+      "valor_remito": null,
+      "valor_factura": "3",
+      "diferencia_absoluta": "1",
+      "diferencia_porcentual": null,
+      "mensaje_factual": "Se facturaron 3 unidades de ART-402 frente a 2 unidades ordenadas en las OCs del lote (+1 unidad excedida)."
+    },
+    {
+      "codigo_hallazgo": "ITEM_SIN_OC",
+      "impacto_veredicto": "NO_APROBADO",
+      "codigo_proveedor": "ART-499",
+      "campo": "codigo_proveedor",
+      "valor_oc": null,
+      "valor_remito": null,
+      "valor_factura": "1",
+      "diferencia_absoluta": "1",
+      "diferencia_porcentual": null,
+      "mensaje_factual": "El artículo ART-499 facturado por 1 unidad no figura en ninguna OC del lote."
+    },
+    {
+      "codigo_hallazgo": "ITEM_SIN_OC",
+      "impacto_veredicto": "NO_APROBADO",
+      "codigo_proveedor": null,
+      "campo": "flete",
+      "valor_oc": null,
+      "valor_remito": null,
+      "valor_factura": "2500.00",
+      "diferencia_absoluta": "2500.00",
+      "diferencia_porcentual": null,
+      "mensaje_factual": "Cargo de flete por 2500.00 ARS supera el tope simbólico (1.00 ARS) y no cuenta con línea equivalente en las OCs del lote."
+    }
+  ]
+}

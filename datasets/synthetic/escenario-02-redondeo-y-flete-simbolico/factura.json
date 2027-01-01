@@ -1,0 +1,61 @@
+{
+  "rol_documento": "FACTURA_A",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000002-3",
+    "razon_social": "Autopartes Beta Ficticia S.R.L."
+  },
+  "numero_documento": "00000201",
+  "punto_venta": "0001",
+  "fecha_emision": "09/12/2026",
+  "fecha_vencimiento_pago": "08/01/2027",
+  "fecha_vencimiento_cae": "19/12/2026",
+  "estado_cabecera": null,
+  "moneda": "$",
+  "ocs_referenciadas": ["OC-1002"],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": null,
+      "sku_interno": null,
+      "descripcion": "[ART-201] Filtro de aceite ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2,000000",
+      "cantidad_recibida": null,
+      "precio_unitario": "1.500,01",
+      "subtotal_linea": "3.000,02"
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-202",
+      "sku_interno": null,
+      "descripcion": "[ART-202] Correa auxiliar ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2,000000",
+      "cantidad_recibida": null,
+      "precio_unitario": "1.000,00",
+      "subtotal_linea": "2.000,02"
+    },
+    {
+      "tipo_fila_extraida": "FLETE",
+      "codigo_proveedor": null,
+      "sku_interno": null,
+      "descripcion": "Flete logístico simbólico",
+      "unidad": "Horas",
+      "cantidad": "1,000000",
+      "cantidad_recibida": null,
+      "precio_unitario": "0,01",
+      "subtotal_linea": "0,01"
+    }
+  ],
+  "impuestos": [
+    {
+      "tipo": "IVA",
+      "alicuota": "21%",
+      "importe": "1.050,00"
+    }
+  ],
+  "subtotal_neto": "5.000,05",
+  "total": "6.050,05"
+}

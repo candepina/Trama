@@ -1,0 +1,39 @@
+{
+  "rol_documento": "FACTURA_A",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000008-2",
+    "razon_social": "Electricidad Theta Ficticia S.A."
+  },
+  "numero_documento": "00000801",
+  "punto_venta": "0001",
+  "fecha_emision": "15/12/2026",
+  "fecha_vencimiento_pago": "14/01/2027",
+  "fecha_vencimiento_cae": "25/12/2026",
+  "estado_cabecera": null,
+  "moneda": "$",
+  "ocs_referenciadas": ["OC-1008"],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-801",
+      "sku_interno": null,
+      "descripcion": "Alternador 12V estándar ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": null,
+      "precio_unitario": "4.000,00",
+      "subtotal_linea": "8.500,00"
+    }
+  ],
+  "impuestos": [
+    {
+      "tipo": "IVA",
+      "alicuota": "21%",
+      "importe": "1.785,00"
+    }
+  ],
+  "subtotal_neto": "8.500,00",
+  "total": "10.285,00"
+}

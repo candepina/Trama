@@ -1,0 +1,27 @@
+{
+  "escenario": "escenario-09-precio-oc-ambiguo",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "NO_APROBADO",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000090",
+    "proveedor_validado_por_respaldo": false,
+    "cantidad_ocs": 2,
+    "cantidad_remitos": 0,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 1,
+  "hallazgos": [
+    {
+      "codigo_hallazgo": "PRECIO_OC_AMBIGUO",
+      "impacto_veredicto": "NO_APROBADO",
+      "codigo_proveedor": "ART-901",
+      "campo": "precio_unitario",
+      "valor_oc": "3000.00 / 3500.00",
+      "valor_remito": null,
+      "valor_factura": "3000.00",
+      "diferencia_absoluta": null,
+      "diferencia_porcentual": null,
+      "mensaje_factual": "El código ART-901 figura en múltiples OCs del lote con precios unitarios distintos (3000.00 ARS y 3500.00 ARS); no se elige uno automáticamente."
+    }
+  ]
+}

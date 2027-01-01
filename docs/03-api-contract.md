@@ -148,6 +148,7 @@ Se utiliza un único JSON Schema base (`DocumentoExtraido`) para los tres roles 
 - **Clasificación de filas (`tipo_fila_extraida`):** Gemini únicamente clasifica visualmente cada fila de la tabla como `ITEM_REPUESTO`, `FLETE`, `SUBTOTAL_ARRASTRADO` (ej. fila `Transporte` al inicio de la página 2+) o `INFORMATIVA` (ej. referencia interna a una OC). **Gemini no decide si un flete es simbólico**: el backend en Java + `BigDecimal` evalúa sobre las filas `FLETE` la regla `$ 0,00 < importe <= tope_flete_simbolico_ars` (`$ 1,00`) para clasificarlas como `FLETE_SIMBOLICO` o incorporarlas al cruce contra OC como línea facturable (`ITEM_SIN_OC` si no figura en la OC).
 - **Códigos embebidos en descripción:** cuando el código del artículo aparece embebido en la descripción (por ejemplo, `[COD-01] Repuesto Ejemplo A`), Gemini puede extraerlo directamente en `codigo_proveedor`; de todos modos, la capa de normalización en Java ejecuta la limpieza y extracción como red de seguridad si `codigo_proveedor` llega vacío o sin normalizar.
 - **Estado de cabecera (`estado_cabecera`):** se extrae solo a título informativo en `ORDEN_COMPRA` y nunca autoriza aprobar líneas ni asumir recepción.
+- **Remitos logísticos de bultos (sin detalle de ítems):** cuando un `REMITO` solo declara cantidad de bultos, transporte o valor declarado (sin desglose de artículos), se respeta intacto el esquema `DocumentoExtraido` (`additionalProperties: false`, `subtotal_neto = null` y `total = null`) registrando esos datos logísticos dentro de `items[]` en una fila `tipo_fila_extraida: "INFORMATIVA"` (sin ninguna fila `ITEM_REPUESTO`). Al no contener líneas de repuestos, ese remito no participa del cotejo físico por SKU (no asume `0` recibidas ni hace fallback a `OC.cantidad_recibida`) y el motor evalúa el cruce de 2 vías (`OC.cantidad` ordenada y `precio_unitario` vs. Factura A; sección 5.5 de [`docs/02-domain-rules.md`](./02-domain-rules.md)).
 
 ### 2.3 Matriz de uso de campos por `rol_documento`
 
@@ -167,7 +168,7 @@ Como el backend conoce el rol de cada PDF al momento de invocar a Gemini, el pro
 | `ocs_referenciadas` | Opcional (`[]` si no hay) | Opcional (`[]` si no hay) | Opcional (`[]` si no hay) |
 | `remitos_referenciados` | Opcional (`[]` si no hay) | Opcional (`[]` si no hay) | Opcional (`[]` si no hay) |
 | `items[].cantidad` | **Obligatorio** en filas facturables *(cantidad facturada)* | **Obligatorio** en `ITEM_REPUESTO` *(cantidad ordenada)* | **Siempre `null`** |
-| `items[].cantidad_recibida` | **Siempre `null`** | Opcional *(solo si la OC trae la columna)* | **Obligatorio** en `ITEM_REPUESTO` *(cantidad recibida)* |
+| `items[].cantidad_recibida` | **Siempre `null`** | Opcional *(solo informativo; ignorado al auditar)* | **Obligatorio** en `ITEM_REPUESTO` *(cantidad recibida)* |
 | `items[].precio_unitario` | **Obligatorio** en filas facturables *(neto sin IVA)* | **Obligatorio** en `ITEM_REPUESTO` *(neto sin IVA)* | **Siempre `null`** |
 | `items[].subtotal_linea` | **Obligatorio** en filas facturables y `SUBTOTAL_ARRASTRADO` | Opcional / `null` | **Siempre `null`** |
 | `items[].sku_interno` | Opcional / `null` | Opcional | Opcional / `null` |

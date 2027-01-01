@@ -1,0 +1,14 @@
+{
+  "escenario": "escenario-05-multipagina-transporte-multiremito",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "APROBADO_SIN_DISCREPANCIAS",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000058",
+    "proveedor_validado_por_respaldo": true,
+    "cantidad_ocs": 1,
+    "cantidad_remitos": 0,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 0,
+  "hallazgos": []
+}

@@ -1,0 +1,51 @@
+{
+  "escenario": "escenario-02-redondeo-y-flete-simbolico",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "APROBADO_CON_TOLERANCIA",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000023",
+    "proveedor_validado_por_respaldo": false,
+    "cantidad_ocs": 1,
+    "cantidad_remitos": 0,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 3,
+  "hallazgos": [
+    {
+      "codigo_hallazgo": "REDONDEO_TOLERADO",
+      "impacto_veredicto": "APROBADO_CON_TOLERANCIA",
+      "codigo_proveedor": "ART-202",
+      "campo": "subtotal_linea",
+      "valor_oc": null,
+      "valor_remito": null,
+      "valor_factura": "2000.02",
+      "diferencia_absoluta": "0.02",
+      "diferencia_porcentual": null,
+      "mensaje_factual": "Diferencia de redondeo de 0.02 ARS en subtotal_linea para ART-202 (declarado 2000.02 ARS frente a cálculo esperado 2000.00 ARS), dentro de la tolerancia de 0.05 ARS."
+    },
+    {
+      "codigo_hallazgo": "REDONDEO_TOLERADO",
+      "impacto_veredicto": "APROBADO_CON_TOLERANCIA",
+      "codigo_proveedor": null,
+      "campo": "iva",
+      "valor_oc": null,
+      "valor_remito": null,
+      "valor_factura": "1050.00",
+      "diferencia_absoluta": "-0.01",
+      "diferencia_porcentual": null,
+      "mensaje_factual": "Diferencia de redondeo de -0.01 ARS en el IVA 21% declarado por línea (1050.00 ARS) frente al cálculo global (1050.01 ARS), dentro de la tolerancia de 0.05 ARS."
+    },
+    {
+      "codigo_hallazgo": "FLETE_SIMBOLICO",
+      "impacto_veredicto": "APROBADO_CON_TOLERANCIA",
+      "codigo_proveedor": null,
+      "campo": "subtotal_linea",
+      "valor_oc": null,
+      "valor_remito": null,
+      "valor_factura": "0.01",
+      "diferencia_absoluta": "0.01",
+      "diferencia_porcentual": null,
+      "mensaje_factual": "Cargo de flete simbólico por 0.01 ARS dentro del tope configurado (1.00 ARS); se suma al subtotal interno sin exigir ítem equivalente en la OC."
+    }
+  ]
+}

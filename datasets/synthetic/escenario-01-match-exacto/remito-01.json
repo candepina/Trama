@@ -1,0 +1,44 @@
+{
+  "rol_documento": "REMITO",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000001-5",
+    "razon_social": "Repuestos Alfa Ficticio S.A."
+  },
+  "numero_documento": "00000051",
+  "punto_venta": "0001",
+  "fecha_emision": "06/12/2026",
+  "fecha_vencimiento_pago": null,
+  "fecha_vencimiento_cae": null,
+  "estado_cabecera": null,
+  "moneda": null,
+  "ocs_referenciadas": ["OC-1001"],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-101",
+      "sku_interno": null,
+      "descripcion": "Pastillas de freno delanteras ejemplo",
+      "unidad": "Unidades",
+      "cantidad": null,
+      "cantidad_recibida": "2",
+      "precio_unitario": null,
+      "subtotal_linea": null
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-102",
+      "sku_interno": null,
+      "descripcion": "Disco de freno ventilado ejemplo",
+      "unidad": "Unidades",
+      "cantidad": null,
+      "cantidad_recibida": "1",
+      "precio_unitario": null,
+      "subtotal_linea": null
+    }
+  ],
+  "impuestos": [],
+  "subtotal_neto": null,
+  "total": null
+}

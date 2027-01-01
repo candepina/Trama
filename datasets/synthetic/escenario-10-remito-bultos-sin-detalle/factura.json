@@ -1,0 +1,39 @@
+{
+  "rol_documento": "FACTURA_A",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000010-4",
+    "razon_social": "Suspensión Kappa Ficticia S.A."
+  },
+  "numero_documento": "00001001",
+  "punto_venta": "0003",
+  "fecha_emision": "17/12/2026",
+  "fecha_vencimiento_pago": "16/01/2027",
+  "fecha_vencimiento_cae": "27/12/2026",
+  "estado_cabecera": null,
+  "moneda": "$",
+  "ocs_referenciadas": ["OC-1010"],
+  "remitos_referenciados": ["0003-00001001"],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-1001",
+      "sku_interno": null,
+      "descripcion": "Espirales traseros reforzados ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": null,
+      "precio_unitario": "12.500,00",
+      "subtotal_linea": "25.000,00"
+    }
+  ],
+  "impuestos": [
+    {
+      "tipo": "IVA",
+      "alicuota": "21%",
+      "importe": "5.250,00"
+    }
+  ],
+  "subtotal_neto": "25.000,00",
+  "total": "30.250,00"
+}

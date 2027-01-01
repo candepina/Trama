@@ -1,0 +1,44 @@
+{
+  "rol_documento": "ORDEN_COMPRA",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000002-3",
+    "razon_social": "Autopartes Beta Ficticia S.R.L."
+  },
+  "numero_documento": "OC-1002",
+  "punto_venta": null,
+  "fecha_emision": "4/12/2026",
+  "fecha_vencimiento_pago": null,
+  "fecha_vencimiento_cae": null,
+  "estado_cabecera": "Completada",
+  "moneda": null,
+  "ocs_referenciadas": [],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-201",
+      "sku_interno": "INT-2001",
+      "descripcion": "Filtro de aceite ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": "2",
+      "precio_unitario": "1500.01",
+      "subtotal_linea": null
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-202",
+      "sku_interno": "INT-2002",
+      "descripcion": "Correa auxiliar ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": "2",
+      "precio_unitario": "1000.00",
+      "subtotal_linea": null
+    }
+  ],
+  "impuestos": [],
+  "subtotal_neto": null,
+  "total": null
+}

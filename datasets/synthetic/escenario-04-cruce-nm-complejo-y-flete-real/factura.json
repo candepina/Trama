@@ -1,0 +1,72 @@
+{
+  "rol_documento": "FACTURA_A",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000004-0",
+    "razon_social": "Distribuidora Delta Ficticia S.A."
+  },
+  "numero_documento": "00000401",
+  "punto_venta": "0001",
+  "fecha_emision": "11/12/2026",
+  "fecha_vencimiento_pago": "10/01/2027",
+  "fecha_vencimiento_cae": "21/12/2026",
+  "estado_cabecera": null,
+  "moneda": "$",
+  "ocs_referenciadas": ["OC-1004A", "OC-1004B"],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-401",
+      "sku_interno": null,
+      "descripcion": "Bomba de agua ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": null,
+      "precio_unitario": "4.000,00",
+      "subtotal_linea": "8.000,00"
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-402",
+      "sku_interno": null,
+      "descripcion": "Termostato completo ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "3",
+      "cantidad_recibida": null,
+      "precio_unitario": "3.000,00",
+      "subtotal_linea": "9.000,00"
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-499",
+      "sku_interno": null,
+      "descripcion": "Abrazadera metálica adicional ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "1",
+      "cantidad_recibida": null,
+      "precio_unitario": "1.500,00",
+      "subtotal_linea": "1.500,00"
+    },
+    {
+      "tipo_fila_extraida": "FLETE",
+      "codigo_proveedor": null,
+      "sku_interno": null,
+      "descripcion": "Flete expreso larga distancia",
+      "unidad": null,
+      "cantidad": "1",
+      "cantidad_recibida": null,
+      "precio_unitario": "2.500,00",
+      "subtotal_linea": "2.500,00"
+    }
+  ],
+  "impuestos": [
+    {
+      "tipo": "IVA",
+      "alicuota": "21%",
+      "importe": "4.410,00"
+    }
+  ],
+  "subtotal_neto": "21.000,00",
+  "total": "25.410,00"
+}

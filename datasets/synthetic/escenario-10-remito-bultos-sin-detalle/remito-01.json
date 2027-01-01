@@ -1,0 +1,33 @@
+{
+  "rol_documento": "REMITO",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000010-4",
+    "razon_social": "Suspensión Kappa Ficticia S.A."
+  },
+  "numero_documento": "00001001",
+  "punto_venta": "0003",
+  "fecha_emision": "16/12/2026",
+  "fecha_vencimiento_pago": null,
+  "fecha_vencimiento_cae": null,
+  "estado_cabecera": null,
+  "moneda": null,
+  "ocs_referenciadas": ["OC-1010"],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "INFORMATIVA",
+      "codigo_proveedor": null,
+      "sku_interno": null,
+      "descripcion": "3 bultos - Transporte Logístico Ficticio S.A. - Valor Declarado: $ 25.000,00 (documento no válido como factura)",
+      "unidad": null,
+      "cantidad": null,
+      "cantidad_recibida": null,
+      "precio_unitario": null,
+      "subtotal_linea": null
+    }
+  ],
+  "impuestos": [],
+  "subtotal_neto": null,
+  "total": null
+}

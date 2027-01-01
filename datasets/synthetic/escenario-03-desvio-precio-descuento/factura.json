@@ -1,0 +1,50 @@
+{
+  "rol_documento": "FACTURA_A",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000003-1",
+    "razon_social": "Componentes Gamma Ficticio S.A."
+  },
+  "numero_documento": "00000301",
+  "punto_venta": "0001",
+  "fecha_emision": "10/12/2026",
+  "fecha_vencimiento_pago": "09/01/2027",
+  "fecha_vencimiento_cae": "20/12/2026",
+  "estado_cabecera": null,
+  "moneda": "$",
+  "ocs_referenciadas": ["OC-1003"],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-301",
+      "sku_interno": null,
+      "descripcion": "Amortiguador delantero ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": null,
+      "precio_unitario": "7.600,00",
+      "subtotal_linea": "15.200,00"
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-302",
+      "sku_interno": null,
+      "descripcion": "Bieleta de suspensión ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "3",
+      "cantidad_recibida": null,
+      "precio_unitario": "3.800,00",
+      "subtotal_linea": "11.400,00"
+    }
+  ],
+  "impuestos": [
+    {
+      "tipo": "IVA",
+      "alicuota": "21%",
+      "importe": "5.586,00"
+    }
+  ],
+  "subtotal_neto": "26.600,00",
+  "total": "32.186,00"
+}

@@ -1,0 +1,14 @@
+{
+  "escenario": "escenario-10-remito-bultos-sin-detalle",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "APROBADO_SIN_DISCREPANCIAS",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000104",
+    "proveedor_validado_por_respaldo": false,
+    "cantidad_ocs": 1,
+    "cantidad_remitos": 1,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 0,
+  "hallazgos": []
+}

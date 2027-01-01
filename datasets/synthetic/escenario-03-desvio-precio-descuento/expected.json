@@ -1,0 +1,39 @@
+{
+  "escenario": "escenario-03-desvio-precio-descuento",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "NO_APROBADO",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000031",
+    "proveedor_validado_por_respaldo": false,
+    "cantidad_ocs": 1,
+    "cantidad_remitos": 0,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 2,
+  "hallazgos": [
+    {
+      "codigo_hallazgo": "DESVIO_PRECIO",
+      "impacto_veredicto": "NO_APROBADO",
+      "codigo_proveedor": "ART-301",
+      "campo": "precio_unitario",
+      "valor_oc": "10000.00",
+      "valor_remito": null,
+      "valor_factura": "7600.00",
+      "diferencia_absoluta": "-2400.00",
+      "diferencia_porcentual": "-24.00",
+      "mensaje_factual": "El precio unitario facturado (7600.00 ARS) difiere del precio de la OC (10000.00 ARS) en -2400.00 ARS (-24.00%), superando la tolerancia de 0.05 ARS."
+    },
+    {
+      "codigo_hallazgo": "DESVIO_PRECIO",
+      "impacto_veredicto": "NO_APROBADO",
+      "codigo_proveedor": "ART-302",
+      "campo": "precio_unitario",
+      "valor_oc": "5000.00",
+      "valor_remito": null,
+      "valor_factura": "3800.00",
+      "diferencia_absoluta": "-1200.00",
+      "diferencia_porcentual": "-24.00",
+      "mensaje_factual": "El precio unitario facturado (3800.00 ARS) difiere del precio de la OC (5000.00 ARS) en -1200.00 ARS (-24.00%), superando la tolerancia de 0.05 ARS."
+    }
+  ]
+}

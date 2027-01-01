@@ -1,0 +1,72 @@
+{
+  "rol_documento": "FACTURA_A",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000005-8",
+    "razon_social": "FRENOS EPSILON FICTICIO S.A."
+  },
+  "numero_documento": "0002 00000501",
+  "punto_venta": "0002",
+  "fecha_emision": "12/12/2026",
+  "fecha_vencimiento_pago": "11/01/2027",
+  "fecha_vencimiento_cae": "22/12/2026",
+  "estado_cabecera": null,
+  "moneda": null,
+  "ocs_referenciadas": ["OC-1005"],
+  "remitos_referenciados": ["0002 00000201", "0002 00000202"],
+  "items": [
+    {
+      "tipo_fila_extraida": "INFORMATIVA",
+      "codigo_proveedor": null,
+      "sku_interno": null,
+      "descripcion": "Ref. Orden de Compra: OC-1005",
+      "unidad": null,
+      "cantidad": null,
+      "cantidad_recibida": null,
+      "precio_unitario": null,
+      "subtotal_linea": null
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-501",
+      "sku_interno": null,
+      "descripcion": "Caliper trasero izquierdo ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": null,
+      "precio_unitario": "6.000,00",
+      "subtotal_linea": "12.000,00"
+    },
+    {
+      "tipo_fila_extraida": "SUBTOTAL_ARRASTRADO",
+      "codigo_proveedor": null,
+      "sku_interno": null,
+      "descripcion": "Transporte",
+      "unidad": null,
+      "cantidad": null,
+      "cantidad_recibida": null,
+      "precio_unitario": null,
+      "subtotal_linea": "12.000,00"
+    },
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-502",
+      "sku_interno": null,
+      "descripcion": "Cilindro maestro de freno ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "1",
+      "cantidad_recibida": null,
+      "precio_unitario": "8.000,00",
+      "subtotal_linea": "8.000,00"
+    }
+  ],
+  "impuestos": [
+    {
+      "tipo": "IVA",
+      "alicuota": "21%",
+      "importe": "4.200,00"
+    }
+  ],
+  "subtotal_neto": "20.000,00",
+  "total": "24.200,00"
+}

@@ -1,0 +1,39 @@
+{
+  "rol_documento": "FACTURA_A",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000006-6",
+    "razon_social": "Motor Zeta Ficticio S.A."
+  },
+  "numero_documento": "00000601",
+  "punto_venta": "0001",
+  "fecha_emision": "13/12/2026",
+  "fecha_vencimiento_pago": "12/01/2027",
+  "fecha_vencimiento_cae": "23/12/2026",
+  "estado_cabecera": null,
+  "moneda": "$",
+  "ocs_referenciadas": ["OC-1006"],
+  "remitos_referenciados": ["0001-00000601"],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-601",
+      "sku_interno": null,
+      "descripcion": "Bujía de encendido estándar ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "5",
+      "cantidad_recibida": null,
+      "precio_unitario": "2.000,00",
+      "subtotal_linea": "10.000,00"
+    }
+  ],
+  "impuestos": [
+    {
+      "tipo": "IVA",
+      "alicuota": "21%",
+      "importe": "2.100,00"
+    }
+  ],
+  "subtotal_neto": "10.000,00",
+  "total": "12.100,00"
+}

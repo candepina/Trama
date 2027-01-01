@@ -1,0 +1,27 @@
+{
+  "escenario": "escenario-07-facturacion-parcial-valida",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "APROBADO_CON_TOLERANCIA",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000074",
+    "proveedor_validado_por_respaldo": false,
+    "cantidad_ocs": 1,
+    "cantidad_remitos": 1,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 1,
+  "hallazgos": [
+    {
+      "codigo_hallazgo": "FACTURACION_PARCIAL",
+      "impacto_veredicto": "APROBADO_CON_TOLERANCIA",
+      "codigo_proveedor": "ART-701",
+      "campo": "cantidad",
+      "valor_oc": "5",
+      "valor_remito": "3",
+      "valor_factura": "3",
+      "diferencia_absoluta": "-2",
+      "diferencia_porcentual": null,
+      "mensaje_factual": "Facturación parcial válida para ART-701: se facturaron y recibieron 3 de 5 unidades ordenadas al precio pactado (-2 unidades pendientes)."
+    }
+  ]
+}

@@ -122,18 +122,21 @@ Superada la compuerta interna, el motor ejecuta el cruce documental determiníst
 
 ### 5.3 Agrupación N:M de OC sin adivinar
 - Todas las líneas de todas las OC del lote se agrupan por **`codigo_proveedor`** normalizado:
-  - Si el mismo `codigo_proveedor` aparece en varias OC (o en múltiples líneas) con el **mismo** `precio_unitario_oc` → **sumar** `cantidad_ordenada` (y `cantidad_recibida`, si la OC provee el campo).
+  - Si el mismo `codigo_proveedor` aparece en varias OC (o en múltiples líneas) con el **mismo** `precio_unitario_oc` → **sumar** `cantidad_ordenada` (`OC.cantidad_recibida` se ignora para las validaciones).
   - Si el mismo `codigo_proveedor` aparece con **distinto** `precio_unitario_oc` → **no elegir uno al azar ni promediar**; emitir **`PRECIO_OC_AMBIGUO`** (`NO_APROBADO`) para ese código y omitir comparaciones de precio ambiguas sobre él.
 - Si el mismo `codigo_proveedor` aparece repetido en varias líneas `ITEM_REPUESTO` de la misma Factura A con el mismo precio unitario, sumar `cant_facturada` para las validaciones de cantidad; si figura con distintos precios unitarios en la factura, validar el precio de cada línea y sumar la cantidad facturada total del código para las validaciones de cantidad.
 
-### 5.4 Estado de cabecera no confiable
-- El estado de cabecera de una OC (por ejemplo, `Completada`) se trata únicamente como metadato informativo y **nunca** autoriza aprobar una línea ni dar por recibida su mercadería. Todo control se ejecuta **línea por línea**.
+### 5.4 Momento operativo en DisCor: estado de cabecera y `OC.cantidad_recibida` ignorados
+- En la operación real de **DisCor**, Trama se ejecuta **antes** de realizar el recuento físico en depósito y actualizar el ERP. Por ello, es habitual que una OC recién exportada figure en estado `Enviada` con `cantidad_recibida = 0` en todos sus ítems, aun cuando el pedido y la Factura A sean completamente válidos.
+- En consecuencia, tanto el **estado de cabecera** de la OC (`Enviada`, `Parcialmente Recibida`, `Completada`) como el campo **`OC.cantidad_recibida`** son estrictamente informativos y **se ignoran para decidir el veredicto global y emitir hallazgos** (no disparan `FACTURADO_SIN_RECEPCION` ni diferencias de cantidad). El motor compara siempre **lo pedido en la OC (`cantidad` ordenada y `precio_unitario`) contra lo cobrado en la Factura A**, y contra el **Remito detallado** únicamente cuando existe uno.
 
-### 5.5 Orden de verdad para `cantidad_recibida`
-Para cada `codigo_proveedor`, la cantidad efectivamente recibida se determina siguiendo estrictamente esta precedencia:
-1. **Remito(s) cargados en el lote:** si se adjuntó al menos un Remito, sumar `cantidad_recibida` desde el conjunto de Remitos para ese `codigo_proveedor` (si el código no aparece en los Remitos cargados del lote, su `cantidad_recibida` es `0`).
-2. **Sin Remito, pero con dato en OC:** si no se adjuntaron Remitos pero la OC incluye el campo `cantidad_recibida`, utilizar la suma de `cantidad_recibida` reportada en las OC para ese `codigo_proveedor`.
-3. **Sin dato de recepción en ninguno:** si no hay Remitos ni columna/dato de recepción en la OC, **no inventar faltantes**; omitir la regla `FACTURADO_SIN_RECEPCION` y registrar el hallazgo informativo **`SIN_DATO_RECEPCION`**.
+### 5.5 Orden de verdad para recepción y cruce de 2 vías vs. 3 vías
+La mayoría de los proveedores no adjunta remito con detalle de ítems. El motor aplica el control de recepción siguiendo estrictamente estas dos reglas:
+1. **Cruce de 3 vías — Remito(s) con detalle de ítems (`ITEM_REPUESTO`):** únicamente si se adjuntó al menos un Remito que contiene filas `ITEM_REPUESTO`, se suma `cantidad_recibida` desde esos Remitos para cada `codigo_proveedor` (si un código facturado no figura en esos Remitos, su `cantidad_recibida` es `0` y `valor_remito = "0"`) y se evalúa la regla `FACTURADO_SIN_RECEPCION`.
+2. **Cruce de 2 vías — Sin Remito o con Remito logístico de bultos (sin filas `ITEM_REPUESTO`):**
+   - Si no se adjuntaron Remitos (`cantidad_remitos = 0`), **o** si los Remitos adjuntos no contienen ninguna fila `ITEM_REPUESTO` (por ejemplo, un remito logístico que solo declara bultos, transporte y valor declarado en filas `INFORMATIVA`), el motor **NO** asume `cantidad_recibida = 0` ni hace fallback a `OC.cantidad_recibida`.
+   - En ambos casos, se omite el cotejo físico por SKU (`FACTURADO_SIN_RECEPCION`) y se evalúa el cruce limpio de **2 vías (`OC.cantidad` ordenada y `precio_unitario` vs. Factura A)**. Cuando OC y Factura coinciden, el veredicto esperado es **`APROBADO_SIN_DISCREPANCIAS`** (`cantidad_hallazgos = 0`, `hallazgos = []`), sin emitir alertas amarillas ni `SIN_DATO_RECEPCION`; la distinción entre 2 vías y 3 vías queda trazada mediante `metadatos_lote.cantidad_remitos`.
+   - *Nota operativa pendiente con DisCor:* en muestras reales, este tipo de remito logístico de bultos puede venir emitido por el ERP del comprador (devolución o despacho interno); queda pendiente validar el circuito exacto con DisCor.
 
 ### 5.6 Comparaciones por ítem de Factura A (`ITEM_REPUESTO`)
 Para cada `codigo_proveedor` presente en las filas `ITEM_REPUESTO` de la Factura A:
@@ -143,17 +146,17 @@ Para cada `codigo_proveedor` presente en las filas `ITEM_REPUESTO` de la Factura
 2. **Comparación de precio unitario** (solo si no hubo `PRECIO_OC_AMBIGUO`):
    - `diff_precio = precio_factura - precio_oc`
    - Si `|diff_precio| > tolerancia_redondeo_ars`:
-     - Emitir **`DESVIO_PRECIO`** (`NO_APROBADO`), formalizando la alerta de desvío de precio mencionada en [`docs/00-discovery.md`](./00-discovery.md).
+     - Emitir **`DESVIO_PRECIO`** (`NO_APROBADO`), formalizando la alerta de desvío de precio mencionada en [`docs/00-discovery.md`](./00-discovery.md). Se reporta en **ambos sentidos** (también cuando el precio facturado es menor que el de la OC: en Factura A entre Responsables Inscriptos ambos se asumen netos sin IVA, por lo que una diferencia constante puede indicar un descuento comercial no cargado en la OC o una lista desactualizada en el ERP).
      - Informar `diferencia_absoluta = diff_precio` (en `$`) y `diferencia_porcentual = round_half_up_2(((precio_factura - precio_oc) / precio_oc) × 100)` (si `precio_oc == 0`, dejar `diferencia_porcentual = null`).
      - No hardcodear ni descontar porcentajes comerciales no confirmados por DisCor.
    - Si `$ 0,00 < |diff_precio| <= tolerancia_redondeo_ars`:
      - Emitir **`REDONDEO_TOLERADO`** (`APROBADO_CON_TOLERANCIA`).
 3. **Comparación contra cantidad ordenada:**
    - Si `cant_facturada > cant_ordenada` → emitir **`CANTIDAD_EXCEDIDA`** (`NO_APROBADO`), con `diferencia_absoluta = cant_facturada - cant_ordenada`.
-4. **Comparación contra cantidad recibida** (cuando existe dato según la sección 5.5):
-   - Si `cant_facturada > cant_recibida` → emitir **`FACTURADO_SIN_RECEPCION`** (`NO_APROBADO`), con `diferencia_absoluta = cant_facturada - cant_recibida`.
+4. **Comparación contra cantidad recibida en Remito detallado** (únicamente cuando el lote incluye al menos un Remito con filas `ITEM_REPUESTO`, según la sección 5.5):
+   - Si `cant_facturada > cant_recibida_remito` → emitir **`FACTURADO_SIN_RECEPCION`** (`NO_APROBADO`), con `diferencia_absoluta = cant_facturada - cant_recibida_remito`.
 5. **Facturación parcial de ítem:**
-   - Si `cant_facturada < cant_ordenada`, el precio coincide dentro de tolerancia (`|diff_precio| <= tolerancia_redondeo_ars`) y no excede la recepción (cuando hay dato: `cant_facturada <= cant_recibida`) → emitir **`FACTURACION_PARCIAL`** (`APROBADO_CON_TOLERANCIA`), con `diferencia_absoluta = cant_facturada - cant_ordenada`.
+   - Si `cant_facturada < cant_ordenada`, el precio coincide dentro de tolerancia (`|diff_precio| <= tolerancia_redondeo_ars`) y no excede la recepción (cuando hay Remito detallado: `cant_facturada <= cant_recibida_remito`) → emitir **`FACTURACION_PARCIAL`** (`APROBADO_CON_TOLERANCIA`), con `diferencia_absoluta = cant_facturada - cant_ordenada`.
 
 ### 5.7 Ítems de OC no incluidos en la Factura A
 - Si un `codigo_proveedor` presente en las OC del lote no figura en ninguna fila `ITEM_REPUESTO` de la Factura A, se registra como **`FACTURACION_PARCIAL`** (`valor_factura = 0`, pendiente o facturable en otro comprobante), sin bloquear ni rechazar el lote por ese solo hecho.
@@ -169,10 +172,10 @@ Para cada `codigo_proveedor` presente en las filas `ITEM_REPUESTO` de la Factura
 | `REDONDEO_TOLERADO` | Diferencia numérica `> $ 0,00` y `<= tolerancia_redondeo_ars` (`$ 0,05`) en línea, subtotal, IVA, total o precio unitario. | `APROBADO_CON_TOLERANCIA` | Ej.: línea con `+$ 0,02` o IVA calculado por línea con `-$ 0,01` frente al `21%` global. |
 | `FLETE_SIMBOLICO` | Fila de flete en Factura A con importe neto positivo y dentro del tope ($ 0,00 < importe neto <= tope_flete_simbolico_ars, es decir, <= $ 1,00). | `APROBADO_CON_TOLERANCIA` | Ej.: cargo simbólico de flete por `$ 0,01`; suma al subtotal interno pero no exige ítem en OC. |
 | `FACTURACION_PARCIAL` | `cant_facturada < cant_ordenada` (con precio válido y sin exceder recepción) o ítem de OC ausente en la factura del lote. | `APROBADO_CON_TOLERANCIA` | Ej.: OC pide `5`, se entregan y facturan `3` al precio pactado; o una OC trae un segundo ítem que se facturará aparte. |
-| `SIN_DATO_RECEPCION` | No se cargaron remitos ni existe `cantidad_recibida` en la OC. | `INFORMATIVO` | No rechaza ni degrada por sí solo un match limpio (`APROBADO_SIN_DISCREPANCIAS`). |
-| `DESVIO_PRECIO` | `abs(precio_factura - precio_oc) > tolerancia_redondeo_ars`. | `NO_APROBADO` | Ej.: factura cobra `~-24%` respecto de la OC por descuento no cargado en el ERP; reporta diferencia en `$` y `%` exacto. |
-| `CANTIDAD_EXCEDIDA` | `cant_facturada > cant_ordenada` para un `codigo_proveedor`. | `NO_APROBADO` | Ej.: OC pide `4` unidades y la factura cobra `5`. |
-| `FACTURADO_SIN_RECEPCION` | Existe dato de recepción y `cant_facturada > cant_recibida`. | `NO_APROBADO` | Ej.: OC pide `5`, Remito/OC registra `4` (o `0` bajo estado engañoso `Completada`) y la factura cobra `5`. |
+| `SIN_DATO_RECEPCION` | Código informativo reservado en esquema/catálogo cuando falta dato de recepción. | `INFORMATIVO` | **No se emite automáticamente en el flujo MVP de 2 vías** (un cruce limpio `OC + Factura` sin remito detallado devuelve `APROBADO_SIN_DISCREPANCIAS` con `hallazgos = []` y queda trazado en `cantidad_remitos = 0`). |
+| `DESVIO_PRECIO` | `abs(precio_factura - precio_oc) > tolerancia_redondeo_ars`. | `NO_APROBADO` | Ej.: factura cobra `-24.00%` respecto de la OC (ambos netos sin IVA; posible descuento no cargado en OC o lista desactualizada en ERP); reporta diferencia en `$` y `%` exacto. |
+| `CANTIDAD_EXCEDIDA` | `cant_facturada > cant_ordenada` para un `codigo_proveedor`. | `NO_APROBADO` | Ej.: OC pide `2` unidades y la factura cobra `3`. |
+| `FACTURADO_SIN_RECEPCION` | Se adjuntó Remito detallado (`ITEM_REPUESTO`) y `cant_facturada > cant_recibida_remito`. | `NO_APROBADO` | Ej.: OC pide `5`, el Remito detallado registra `4` unidades recibidas y la factura cobra `5`. Nunca se dispara a partir de `OC.cantidad_recibida`. |
 | `ITEM_SIN_OC` | Fila `ITEM_REPUESTO` (o flete no simbólico) cuyo `codigo_proveedor` no existe en ninguna OC del lote. | `NO_APROBADO` | Ej.: repuesto agregado por el proveedor sin orden de compra previa en el lote. |
 | `PRECIO_OC_AMBIGUO` | Mismo `codigo_proveedor` aparece en varias OC (o líneas de OC) del lote con distinto `precio_unitario_oc`. | `NO_APROBADO` | Evita elegir un precio arbitrario; requiere resolución humana antes de aprobar. |
 | `EXTRACCION_INCONSISTENTE` | Fallo aritmético interno de la Factura A por encima de `tolerancia_redondeo_ars` (línea, subtotal, IVA o total) o dato numérico indispensable faltante. | `NO_APROBADO` | Detiene la auditoría antes del cruce contra OC por desconfianza sobre la lectura extraída. |
@@ -205,7 +208,7 @@ El veredicto global del lote se evalúa de manera determinística siguiendo un *
 | --- | --- | --- |
 | **1** | Existe **al menos 1** hallazgo con impacto `NO_APROBADO`. | **`NO_APROBADO`** |
 | **2** | Existen **0** hallazgos `NO_APROBADO` y **al menos 1** hallazgo con impacto `APROBADO_CON_TOLERANCIA` (en el MVP: `REDONDEO_TOLERADO`, `FLETE_SIMBOLICO` o `FACTURACION_PARCIAL`). | **`APROBADO_CON_TOLERANCIA`** |
-| **3** | Existen **0** hallazgos `NO_APROBADO` y **0** hallazgos con impacto `APROBADO_CON_TOLERANCIA` (incluso si figuran hallazgos con impacto `INFORMATIVO`, como `SIN_DATO_RECEPCION`). | **`APROBADO_SIN_DISCREPANCIAS`** |
+| **3** | Existen **0** hallazgos `NO_APROBADO` y **0** hallazgos con impacto `APROBADO_CON_TOLERANCIA` (incluye el happy path real de 2 vías `OC + Factura` con `cantidad_remitos = 0`, remitos únicamente logísticos de bultos y cruces limpios de 3 vías). | **`APROBADO_SIN_DISCREPANCIAS`** |
 
 > **Regla clave de no compensación:** basta **un único desvío fuera de tolerancia** para emitir `NO_APROBADO` (por ejemplo, pedir `5` unidades en OC, recibir `4` en Remito y facturar `5` dispara `FACTURADO_SIN_RECEPCION` → `NO_APROBADO`, aunque el resto de los ítems del lote coincida exactamente).
 
@@ -213,19 +216,22 @@ El veredicto global del lote se evalúa de manera determinística siguiendo un *
 
 ## 8. Casos borde y escenarios de prueba (plano para `datasets/synthetic/`)
 
-La siguiente matriz define el conjunto mínimo de escenarios sintéticos controlados (con datos 100% ficticios) para validar el motor de punta a punta en pruebas automatizadas y en la demo con DisCor:
+La siguiente matriz define los **12 escenarios sintéticos controlados** (con datos 100% ficticios en `datasets/synthetic/`) para validar el motor de punta a punta en pruebas automatizadas y en la demo con DisCor:
 
 | # | Escenario sintético | Configuración de entrada (ficticia) | Hallazgos esperados | Veredicto esperado |
 | --- | --- | --- | --- | --- |
-| **1** | **Match limpio con formato invertido** | 1 OC (`.` decimal sin `$`, sin totales/IVA) ↔ 1 Factura A (`.` miles, `,` decimal, IVA `21%`). Todos los códigos, cantidades y precios coinciden exactamente; recepción completa verificada. | *(ninguno)* — o solo `SIN_DATO_RECEPCION` si no se incluye recepción | `APROBADO_SIN_DISCREPANCIAS` |
-| **2** | **Redondeos aceptables + flete simbólico** | 1 OC ↔ 1 Factura A con desvío de `+$ 0,02` en cálculo de una línea, IVA calculado por línea con `-$ 0,01` frente al `21%` global e ítem real de flete por `$ 0,01`. | `REDONDEO_TOLERADO`, `FLETE_SIMBOLICO` | `APROBADO_CON_TOLERANCIA` |
-| **3** | **Desvío porcentual tipo descuento** | 1 OC ↔ 1 Factura A donde varios repuestos se facturan `~-24%` por debajo del precio de OC (simulando descuento no cargado en el ERP). | `DESVIO_PRECIO` (con diferencia en `$` y `%` exacto en cada ítem afectado) | `NO_APROBADO` |
-| **4** | **Cruce N:M complejo con estado engañoso** | 2 OC del mismo proveedor (una con cabecera `Completada` pero un ítem con `0` unidades recibidas) ↔ 1 Factura A que mezcla ítems de ambas OC, agrega `1` repuesto sin OC y factura `+1` unidad extra en otro código. | `ITEM_SIN_OC`, `CANTIDAD_EXCEDIDA`, `FACTURADO_SIN_RECEPCION` | `NO_APROBADO` |
-| **5** | **Factura multipágina compleja** | 1 OC ↔ 1 Factura A de 2 páginas sin símbolo `$`, con fila informativa de referencia a OC intercalada en la tabla, `2` remitos referenciados y fila `Transporte` (subtotal arrastrado) al inicio de la página 2; ítems reales coinciden exactamente. | *(ninguno; filas `INFORMATIVA` y `SUBTOTAL_ARRASTRADO` ignoradas en sumas y cruces)* | `APROBADO_SIN_DISCREPANCIAS` *(o `APROBADO_CON_TOLERANCIA` si incluye redondeo/parcial)* |
-| **6** | **Remito opcional con faltante** | 1 OC pide `5` unidades, 1 Remito registra `4` unidades recibidas y 1 Factura A cobra `5` unidades al precio pactado. | `FACTURADO_SIN_RECEPCION` (con `valor_oc = 5`, `valor_remito = 4`, `valor_factura = 5`) | `NO_APROBADO` |
-| **7** | **Facturación parcial válida** | 1 OC pide `5` unidades, Remito/OC registra `3` recibidas y 1 Factura A cobra `3` unidades al precio pactado. | `FACTURACION_PARCIAL` (`diferencia_absoluta = -2`) | `APROBADO_CON_TOLERANCIA` |
-| **8** | **Inconsistencia aritmética interna** | 1 Factura A donde una línea o el total final presenta un desvío aritmético fuera de `±$ 0,05` (simulando error de lectura visual de la IA). | `EXTRACCION_INCONSISTENTE` *(sin ejecutar cruce contra OC)* | `NO_APROBADO` |
+| **1** | **Match limpio de 3 vías con formato invertido** | 1 OC (`.` decimal sin `$`, `D/M/YYYY`, doble `sku_interno`/`codigo_proveedor`, `Completada`) ↔ 1 Factura A (`.` miles, `,` decimal, `DD/MM/YYYY`, IVA `21%`) + 1 Remito detallado completo. | *(ninguno; `cantidad_remitos = 1`)* | `APROBADO_SIN_DISCREPANCIAS` |
+| **2** | **Redondeos aceptables + flete simbólico** | 1 OC ↔ 1 Factura A con cantidades de 6 decimales (`2,000000`), `[COD]` embebido en descripción, desvío de `+$ 0,02` en cálculo de una línea, IVA por línea con `-$ 0,01` frente al `21%` global e ítem real de flete por `$ 0,01` (`Horas`). | `REDONDEO_TOLERADO` (x2), `FLETE_SIMBOLICO` | `APROBADO_CON_TOLERANCIA` |
+| **3** | **Desvío porcentual tipo descuento** | 1 OC ↔ 1 Factura A donde varios repuestos se facturan `-24.00%` por debajo del precio de OC (ambos netos sin IVA; posible descuento no cargado en OC o lista desactualizada en ERP). | `DESVIO_PRECIO` (con diferencia en `$` y `%` exacto en cada ítem afectado) | `NO_APROBADO` |
+| **4** | **Cruce N:M complejo y flete real `> $ 1,00`** | 2 OC del mismo proveedor (`oc-01` `Completada` con `OC.cantidad_recibida = 0` ignorado y `oc-02` `Parcialmente Recibida`) ↔ 1 Factura A (sin remitos) que mezcla ambas OC, factura `+1` unidad extra sobre `OC.cantidad` ordenada, agrega `1` repuesto sin OC y suma un cargo `FLETE` mayor a `$ 1,00` (no simbólico). | `CANTIDAD_EXCEDIDA`, `ITEM_SIN_OC` (repuesto sin OC y `FLETE` `> $ 1,00`) | `NO_APROBADO` |
+| **5** | **Factura multipágina compleja y respaldo sin CUIT** | 1 OC sin CUIT (validada por razón social normalizada) ↔ 1 Factura A de 2 páginas sin símbolo `$`, número separado por espacio, fila `INFORMATIVA` de OC intercalada en la tabla, `2` remitos referenciados y fila `Transporte` (subtotal arrastrado) al inicio de la página 2; ítems reales coinciden exactamente. | *(ninguno; filas `INFORMATIVA` y `SUBTOTAL_ARRASTRADO` ignoradas; `proveedor_validado_por_respaldo = true`)* | `APROBADO_SIN_DISCREPANCIAS` |
+| **6** | **Remito detallado con faltante** | 1 OC (`Parcialmente Recibida`) pide `5` unidades, 1 Remito detallado registra `4` unidades recibidas y 1 Factura A cobra `5` unidades al precio pactado. | `FACTURADO_SIN_RECEPCION` (con `valor_oc = 5`, `valor_remito = 4`, `valor_factura = 5`) | `NO_APROBADO` |
+| **7** | **Facturación parcial válida** | 1 OC (`Parcialmente Recibida`) pide `5` unidades, Remito detallado registra `3` recibidas y 1 Factura A cobra `3` unidades al precio pactado. | `FACTURACION_PARCIAL` (`diferencia_absoluta = -2`) | `APROBADO_CON_TOLERANCIA` |
+| **8** | **Inconsistencia aritmética interna** | 1 Factura A donde una línea presenta un desvío aritmético fuera de `±$ 0,05` (simulando error de lectura visual de la IA). | `EXTRACCION_INCONSISTENTE` *(sin ejecutar cruce contra OC)* | `NO_APROBADO` |
 | **9** | **Precio de OC ambiguo en cruce N:M** | 2 OC del mismo proveedor contienen el mismo `codigo_proveedor` con precios unitarios distintos ↔ 1 Factura A que factura ese código. | `PRECIO_OC_AMBIGUO` | `NO_APROBADO` |
+| **10** | **Remito logístico de bultos sin detalle de ítems** | 1 OC (`Enviada`, `cantidad_recibida = 0` ignorado) + 1 Remito logístico solo con bultos, transporte y valor declarado en fila `INFORMATIVA` (sin filas `ITEM_REPUESTO`) ↔ 1 Factura A coincidente con la OC. El remito se omite del cotejo físico por SKU y se valida 2 vías (`OC vs. Factura`). | *(ninguno; `cantidad_remitos = 1`, fila `INFORMATIVA` preservada en payload)* | `APROBADO_SIN_DISCREPANCIAS` |
+| **11** | **Proveedor distinto por CUIT** | 1 OC y 1 Factura A emitidas con CUITs de proveedores diferentes (compuerta aritmética interna de la factura válida). | `PROVEEDOR_DISTINTO` *(detiene el cruce de ítems)* | `NO_APROBADO` |
+| **12** | **Match limpio de 2 vías (happy path real de DisCor)** | 1 OC en estado `Enviada` (con `cantidad_recibida = 0` en todos sus ítems, ignorado por el motor) ↔ 1 Factura A coincidente en códigos, cantidades ordenadas y precios unitarios, con `0` remitos. | *(ninguno; `cantidad_remitos = 0`)* | `APROBADO_SIN_DISCREPANCIAS` |
 
 ### Dependencias pendientes con DisCor
 Estas reglas conforman la base ejecutable del MVP y deberán refinarse o extenderse una vez confirmadas con DisCor las preguntas abiertas documentadas en [`docs/00-discovery.md`](./00-discovery.md):

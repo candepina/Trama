@@ -1,0 +1,27 @@
+{
+  "escenario": "escenario-08-inconsistencia-aritmetica-interna",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "veredicto_global": "NO_APROBADO",
+  "metadatos_lote": {
+    "proveedor_cuit": "30000000082",
+    "proveedor_validado_por_respaldo": false,
+    "cantidad_ocs": 1,
+    "cantidad_remitos": 0,
+    "moneda": "ARS"
+  },
+  "cantidad_hallazgos": 1,
+  "hallazgos": [
+    {
+      "codigo_hallazgo": "EXTRACCION_INCONSISTENTE",
+      "impacto_veredicto": "NO_APROBADO",
+      "codigo_proveedor": "ART-801",
+      "campo": "subtotal_linea",
+      "valor_oc": null,
+      "valor_remito": null,
+      "valor_factura": "8500.00",
+      "diferencia_absoluta": "500.00",
+      "diferencia_porcentual": null,
+      "mensaje_factual": "Inconsistencia aritmética interna en ART-801: subtotal_linea declarado (8500.00 ARS) difiere en 500.00 ARS del producto cantidad × precio_unitario (8000.00 ARS), superando la tolerancia de 0.05 ARS; se detiene el cruce contra OC."
+    }
+  ]
+}

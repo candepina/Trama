@@ -1,0 +1,33 @@
+{
+  "rol_documento": "ORDEN_COMPRA",
+  "tipo_comprobante": "MERCADERIA_FACTURA_A",
+  "proveedor": {
+    "cuit": "30-00000004-0",
+    "razon_social": "Distribuidora Delta Ficticia S.A."
+  },
+  "numero_documento": "OC-1004B",
+  "punto_venta": null,
+  "fecha_emision": "9/12/2026",
+  "fecha_vencimiento_pago": null,
+  "fecha_vencimiento_cae": null,
+  "estado_cabecera": "Parcialmente Recibida",
+  "moneda": null,
+  "ocs_referenciadas": [],
+  "remitos_referenciados": [],
+  "items": [
+    {
+      "tipo_fila_extraida": "ITEM_REPUESTO",
+      "codigo_proveedor": "ART-402",
+      "sku_interno": "INT-4002",
+      "descripcion": "Termostato completo ejemplo",
+      "unidad": "Unidades",
+      "cantidad": "2",
+      "cantidad_recibida": "2",
+      "precio_unitario": "3000.00",
+      "subtotal_linea": null
+    }
+  ],
+  "impuestos": [],
+  "subtotal_neto": null,
+  "total": null
+}
